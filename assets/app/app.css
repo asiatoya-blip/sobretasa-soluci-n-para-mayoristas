@@ -315,3 +315,21 @@ a.app-mitem:focus-visible { outline: var(--nxgov-focus-ring-width, 3px) solid va
   .app-card { box-shadow: none; break-inside: avoid; }
   .app-container { padding: 0; }
 }
+
+/* ---------- Anexos: ejemplo visual del .zip (anatomía del nombre + contenido) ---------- */
+.app-zip { margin: var(--nxgov-space-400) 0; padding: var(--nxgov-space-400); border: 1px solid var(--nxgov-color-border-subtle); border-radius: var(--nxgov-radius-card); background: var(--nxgov-color-bg-subtle); }
+.app-zip__titulo { margin: 0 0 var(--nxgov-space-300); font-size: var(--nxgov-font-size-body-2); font-weight: var(--nxgov-font-weight-bold); color: var(--nxgov-color-black); }
+.app-zip__anatomia { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--nxgov-space-100); margin: 0 0 var(--nxgov-space-400); padding: 0; list-style: none; }
+.app-zip__parte { display: flex; flex-direction: column; align-items: center; gap: var(--nxgov-space-100); }
+.app-zip__valor { padding: var(--nxgov-space-100) var(--nxgov-space-300); border: 1px solid var(--nxgov-color-primary); border-radius: 5px; background: var(--nxgov-color-primary-lighter); color: var(--nxgov-color-primary); font-size: var(--nxgov-font-size-h5, 20px); font-weight: var(--nxgov-font-weight-bold); font-variant-numeric: tabular-nums; }
+.app-zip__parte--ext .app-zip__valor { border-style: dashed; background: #fff; color: var(--nxgov-color-text-secondary); }
+.app-zip__etq { font-size: var(--nxgov-font-size-body-3); color: var(--nxgov-color-text-secondary); text-align: center; }
+.app-zip__sep { padding-top: var(--nxgov-space-100); font-size: var(--nxgov-font-size-h5, 20px); font-weight: var(--nxgov-font-weight-bold); color: var(--nxgov-color-black); }
+.app-zip__caja { padding: var(--nxgov-space-300) var(--nxgov-space-400); border: 1px solid var(--nxgov-color-border-subtle); border-radius: 5px; background: #fff; }
+.app-zip__nombre, .app-zip__lista li { display: flex; align-items: center; gap: var(--nxgov-space-200); font-size: var(--nxgov-font-size-body-2); color: var(--nxgov-color-black); }
+.app-zip__nombre { margin: 0; font-weight: var(--nxgov-font-weight-bold); }
+.app-zip__lista { margin: var(--nxgov-space-200) 0 0; padding: 0 0 0 var(--nxgov-space-600); list-style: none; display: grid; gap: var(--nxgov-space-100); border-left: 1px dashed var(--nxgov-color-border-subtle); margin-left: 10px; }
+.app-zip__icono { width: 20px; height: 20px; flex: none; fill: currentColor; color: var(--nxgov-color-primary); }
+.app-zip__nota { margin: var(--nxgov-space-300) 0 0; font-size: var(--nxgov-font-size-body-2); color: var(--nxgov-color-text-secondary); }
+.app-mitem .app-link { margin-top: var(--nxgov-space-100); }
+.app-table td > p { margin: 0; } .app-table td > p + p { margin-top: var(--nxgov-space-050); }

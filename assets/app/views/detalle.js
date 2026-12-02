@@ -13,6 +13,7 @@ export function encabezadoDeclaracion(d) {
     <div><dt>N.° de declaración</dt><dd>SG-${d.anio}-${String(d.numero).padStart(6, '0')}</dd></div>
     <div><dt>Fecha límite</dt><dd>${fecha(d.liq.fechaLimite)}${d.liq.extemporanea ? ' · extemporánea' : ''}</dd></div>
     <div><dt>Galones declarados</dt><dd>${num(d.liq.galones)}</dd></div>
+    <div><dt>Anexo</dt><dd>${d.anexo ? `${esc(d.anexo.nombre)} · ${fecha(d.anexo.fecha)}` : 'Sin anexo'}</dd></div>
   </dl>`;
 }
 

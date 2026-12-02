@@ -1,5 +1,7 @@
 # Declaraciones masivas de sobretasa · Prototipo navegable
 
+> **Equipo de desarrollo:** empieza por [docs/HOJA-DE-CONSTRUCCION.md](docs/HOJA-DE-CONSTRUCCION.md).
+
 Prototipo funcional para probar con usuarios la solución de **carga masiva de declaraciones de sobretasa a la gasolina**
 para distribuidores mayoristas: cargar un archivo con varias entidades, revisar, generar, firmar por grupos y pagar cada
 declaración.
@@ -36,6 +38,10 @@ npm test
 6. En el tablero, **Pagar** cada declaración: banco → pasarela PSE simulada → aprobar o rechazar.
 7. **Comprobante**: «Descargar» abre la impresión del navegador (guardar como PDF).
 
+8. **Anexos**: pestaña «Anexos» → «Cargar anexos (.zip)». Cada archivo del .zip se nombra `CódigoDANE_Mes_Año`
+   (por ejemplo `25175_11_2026.pdf`); la revisión marca errores de nombre, entidad, periodo futuro, repetidos, declaraciones
+   que no existen y declaraciones liquidadas (pagadas o vencidas). También se anexa uno a uno con «Anexo» en cada tarjeta.
+
 El tablero también permite seleccionar borradores para **crear un grupo** o **agregarlos a un grupo existente**.
 La demo arranca sin datos. «Reiniciar datos» (franja superior o «Configuración») borra todo y vuelve a empezar de cero.
 
@@ -65,10 +71,11 @@ assets/app/              Aplicación
   calc.js · validate.js  Liquidación y validación del archivo (funciones puras)
   xlsx.js                Lectura y escritura de .xlsx sin dependencias
   store.js               Estado de la demo (localStorage, arranca vacío)
-  views/                 Tablero, carga, grupo de firma, detalle, pago y ayuda
+  views/                 Tablero, carga, anexos, grupo de firma, detalle, pago y ayuda
   app.css                Maquetación con los tokens de nxgov
 assets/nxgov/            Copia de la librería nxgov (componentes GOV.CO v5)
 plantillas/              Plantilla oficial y ejemplo diligenciado
+docs/HOJA-DE-CONSTRUCCION.md  Qué componente usar en cada pantalla, reglas y preguntas abiertas (para desarrollo)
 tests/                   Pruebas con node:test
 tools/generar-ejemplo.js Regenera el ejemplo estático: node tools/generar-ejemplo.js 2026-11-23
 ```

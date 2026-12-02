@@ -63,12 +63,13 @@ export function sectionHeading(id, titulo, descripcion, iconName = 'check-double
     ${descripcion ? `<p class="nxgov-section-heading__description">${esc(descripcion)}</p>` : ''}</div></div>`;
 }
 
-export function stepper(actual) {
-  const pasos = ['Cargar archivo', 'Revisar y generar'];
-  return `<nav class="nxgov-stepper" data-nxgov-component="stepper" data-nxgov-current="${actual}" data-nxgov-max="${actual}" data-nxgov-navigation="none" aria-label="Progreso de la carga masiva">
+const PASOS_CARGA = { pasos: ['Cargar archivo', 'Revisar y generar'], nombre: 'la carga masiva', fin: 'al generar vuelves al tablero' };
+export const PASOS_ANEXOS = { pasos: ['Cargar .zip', 'Revisar y anexar'], nombre: 'la carga de anexos', fin: 'al anexar vuelves al tablero' };
+export function stepper(actual, { pasos, nombre, fin } = PASOS_CARGA) {
+  return `<nav class="nxgov-stepper" data-nxgov-component="stepper" data-nxgov-current="${actual}" data-nxgov-max="${actual}" data-nxgov-navigation="none" aria-label="Progreso de ${nombre}">
     <p class="nxgov-stepper__summary"><span class="nxgov-stepper__summary-count">Paso ${actual} de 2</span> <span class="nxgov-stepper__summary-label">${pasos[actual - 1]}</span></p>
-    <div class="nxgov-stepper__track" role="progressbar" aria-label="Avance de la carga" aria-valuemin="0" aria-valuemax="2" aria-valuenow="${actual}" aria-valuetext="Paso ${actual} de 2"><span class="nxgov-stepper__bar"></span></div>
-    <p class="app-stepper-sigue">${actual === 1 ? 'Sigue: Revisar y generar' : 'Último paso: al generar vuelves al tablero'}</p>
+    <div class="nxgov-stepper__track" role="progressbar" aria-label="Avance de ${nombre}" aria-valuemin="0" aria-valuemax="2" aria-valuenow="${actual}" aria-valuetext="Paso ${actual} de 2"><span class="nxgov-stepper__bar"></span></div>
+    <p class="app-stepper-sigue">${actual === 1 ? `Sigue: ${pasos[1]}` : `Último paso: ${fin}`}</p>
     <ol class="nxgov-stepper__list">${pasos.map((p, i) => {
       const n = i + 1, st = n < actual ? 'completed' : n === actual ? 'active' : 'upcoming';
       return `<li class="nxgov-stepper__step nxgov-stepper__step--${st}" data-nxgov-step="${n}" ${n === actual ? 'aria-current="step"' : ''}><span class="nxgov-stepper__control"><span class="nxgov-stepper__marker" aria-hidden="true"><span class="nxgov-stepper__number">${n}</span>${icon('check', 'nxgov-stepper__check')}</span><span class="nxgov-stepper__label">${p}</span><span class="nxgov-stepper__state nxgov-sr-only">${st === 'completed' ? ', completado' : st === 'upcoming' ? ', pendiente' : ''}</span></span></li>`;
@@ -123,6 +124,9 @@ const EXTRA = {
   play: 'M8 5.14v13.72a1 1 0 0 0 1.52.85l10.8-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z',
   'book-open': 'M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z',
   'arrow-left': 'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
+  // Anexos: clip (anexo de una declaración) y carpeta (.zip)
+  paperclip: 'M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5a2.5 2.5 0 0 1 5 0v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5a2.5 2.5 0 0 0 5 0V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z',
+  folder: 'M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z',
 };
 export function registrarIconos() {
   const sprite = document.getElementById('nxgov-icon-sprite');

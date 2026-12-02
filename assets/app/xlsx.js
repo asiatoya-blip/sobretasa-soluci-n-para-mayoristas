@@ -23,16 +23,17 @@ async function unzip(buffer) {
   const dec = new TextDecoder();
   for (let n = 0; n < count; n++) {
     if (u32(view, p) !== 0x02014b50) throw new Error('NO_ZIP');
-    const method = u16(view, p + 10), size = u32(view, p + 20);
+    const method = u16(view, p + 10), size = u32(view, p + 20), unpacked = u32(view, p + 24);
     const nameLen = u16(view, p + 28), extraLen = u16(view, p + 30), commentLen = u16(view, p + 32);
     const local = u32(view, p + 42);
     const name = dec.decode(new Uint8Array(buffer, p + 46, nameLen));
     const dataStart = local + 30 + u16(view, local + 26) + u16(view, local + 28);
     const raw = new Uint8Array(buffer, dataStart, size);
-    files[name] = { method, raw };
+    files[name] = { method, raw, unpacked };
     p += 46 + nameLen + extraLen + commentLen;
   }
   return {
+    files,
     async text(name) {
       const f = files[name];
       if (!f) return null;
@@ -40,6 +41,14 @@ async function unzip(buffer) {
       return dec.decode(bytes);
     },
   };
+}
+
+/** Archivos de un .zip (sin carpetas ni archivos ocultos del sistema): [{ nombre, ruta, tamano }]. */
+export async function listarZip(buffer) {
+  const { files } = await unzip(buffer);
+  return Object.entries(files)
+    .filter(([ruta]) => !ruta.endsWith('/') && !ruta.startsWith('__MACOSX/') && !/(^|\/)\./.test(ruta))
+    .map(([ruta, f]) => ({ ruta, nombre: ruta.split('/').pop(), tamano: f.unpacked }));
 }
 
 const xml = (s) => new DOMParser().parseFromString(s, 'application/xml');

@@ -60,3 +60,21 @@ test('el archivo de ejemplo da 12 filas válidas y 3 con error', () => {
   assert.ok(r.filas.find((f) => f.dane === '25473').advertencias.length, 'Mosquera (6 % de alcohol) tiene advertencia');
   assert.ok(r.filas.filter((f) => !f.errores.length).every((f) => f.liquidacion.total > 0));
 });
+
+test('anexos: formato, entidad, futuro, repetido, sin declaración, liquidada, extemporánea y reemplazo', async () => {
+  const { validarAnexos } = await import('../assets/app/validate.js');
+  const hoy = new Date(2026, 10, 20); // 20 nov 2026: vigente octubre, ya pasó el día 8 de las alcaldías
+  const P = { anio: 2026, mes: 10 };
+  const declaraciones = [
+    { dane: '25175', anio: 2026, mes: 10, estado: 'borrador' },
+    { dane: '11001', anio: 2026, mes: 10, estado: 'pagada' },
+    { dane: '25', anio: 2026, mes: 10, estado: 'firmada', anexo: { nombre: 'viejo.pdf' } },
+    { dane: '25214', anio: 2026, mes: 9, estado: 'firmada' },
+  ];
+  const nombres = ['25175_10_2026.pdf', 'ventas.pdf', '99999_10_2026.pdf', '25175_11_2026.pdf', '25175_10_2026.xlsx', '25269_10_2026.pdf', '11001_10_2026.pdf', '25_10_2026', '25214_09_2026.csv', '25175_13_2026.pdf'];
+  const { filas, errorArchivo } = validarAnexos(nombres.map((nombre) => ({ nombre, tamano: 1 })), { declaraciones, hoy, periodo: P });
+  assert.deepEqual(errorArchivo, []);
+  assert.deepEqual(filas.map((f) => f.estado), ['advertencia', 'error', 'error', 'error', 'error', 'error', 'liquidada', 'advertencia', 'liquidada', 'error']);
+  assert.equal(filas[0].obs.length, 1); // alcaldía extemporánea
+  assert.equal(filas[7].obs.length, 2); // gobernación: extemporánea (día 15) y reemplaza el anexo
+});

@@ -6,6 +6,8 @@
  * Configuración en la raíz:
  *   data-nxgov-accept="application/pdf"     tipos MIME permitidos (coma); además se acepta la extensión .pdf
  *   data-nxgov-max-size="209715200"         bytes (200 MB)
+ *   data-nxgov-accept="*" o ".zip"           cualquier tipo, o por extensión
+ *   data-nxgov-type-error="…"               mensaje si el tipo no se acepta
  *
  * API:  nxgov.fileUpload.init(scope?) · .clear(rootOrId) · .file(rootOrId) → File | null
  * Eventos:
@@ -55,7 +57,9 @@
     var accept = (root.getAttribute('data-nxgov-accept') || 'application/pdf').split(',').map(function (s) { return s.trim(); });
     var max = parseInt(root.getAttribute('data-nxgov-max-size'), 10) || 0;
     var isPdfName = /\.pdf$/i.test(file.name);
-    if (accept.indexOf(file.type) === -1 && !(accept.indexOf('application/pdf') !== -1 && isPdfName)) return 'type';
+    // «*» acepta cualquier tipo; una extensión (p. ej. «.zip») se compara con el nombre porque el MIME varía por sistema.
+    var byExt = accept.some(function (a) { return a.charAt(0) === '.' && file.name.toLowerCase().slice(-a.length) === a.toLowerCase(); });
+    if (accept.indexOf('*') === -1 && !byExt && accept.indexOf(file.type) === -1 && !(accept.indexOf('application/pdf') !== -1 && isPdfName)) return 'type';
     if (max && file.size > max) return 'size';
     return null;
   }
@@ -77,8 +81,8 @@
     if (reason) {
       var max = parseInt(root.getAttribute('data-nxgov-max-size'), 10) || 0;
       setError(root, reason === 'type'
-        ? 'El archivo debe ser un PDF.'
-        : 'El archivo supera ' + formatSize(max) + '. Carga un PDF más liviano.');
+        ? (root.getAttribute('data-nxgov-type-error') || 'El archivo debe ser un PDF.')
+        : 'El archivo supera ' + formatSize(max) + '. Carga un archivo más liviano.');
       el(root, 'input').value = '';
       root.__nxgovFile = null;
       fire(root, 'invalid', { reason: reason });

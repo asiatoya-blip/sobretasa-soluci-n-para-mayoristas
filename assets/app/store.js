@@ -101,6 +101,13 @@ export function pagar(id, banco) {
   return d.pago;
 }
 
+/** Anexos: solo se guarda el nombre (el prototipo no sube archivos). lista = [{ id, nombre, tamano }], origen: masiva | individual. */
+export function anexar(lista, origen) {
+  const fecha = hoyReal().toISOString();
+  lista.forEach(({ id, nombre, tamano }) => { declaracion(id).anexo = { nombre, tamano, fecha, origen }; });
+  save();
+}
+
 export function eliminarBorrador(id) { state.declaraciones = state.declaraciones.filter((d) => d.id !== id); limpiarGruposVacios(); save(); }
 
 export const ROLES = ROLES_FIRMANTE;

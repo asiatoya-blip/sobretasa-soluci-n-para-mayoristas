@@ -7,6 +7,7 @@ import { vistaGrupo } from './views/grupo.js';
 import { vistaDetalle } from './views/detalle.js';
 import { vistaPago, vistaPse, vistaComprobante } from './views/pago.js';
 import { vistaAyuda } from './views/ayuda.js';
+import { vistaAnexosCarga, vistaAnexosRevision } from './views/anexos.js';
 
 let app = document.getElementById('app');
 
@@ -15,6 +16,9 @@ const RUTAS = [
   [/^\/declaraciones$/, () => vistaTablero('declaraciones')],
   [/^\/entidades$/, () => vistaTablero('entidades')],
   [/^\/grupos$/, () => vistaTablero('grupos')],
+  [/^\/anexos$/, () => vistaTablero('anexos')],
+  [/^\/anexos\/carga$/, () => vistaAnexosCarga()],
+  [/^\/anexos\/revision$/, () => vistaAnexosRevision()],
   [/^\/carga$/, () => vistaCarga()],
   [/^\/carga\/revision$/, () => vistaRevision()],
   [/^\/grupo\/([\w-]+)$/, (m) => vistaGrupo(m[1])],

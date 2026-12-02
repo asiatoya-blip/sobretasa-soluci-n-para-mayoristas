@@ -1,6 +1,6 @@
 // Prevalidación de la plantilla: revisa cada fila antes de crear nada (paso 2 «Revisar y generar»).
 import { ENTIDADES, MESES, PARAMS, PRODUCTOS } from './config.js';
-import { liquidar, periodoClave, periodoCorto } from './calc.js';
+import { liquidar, periodoClave, periodoCorto, fechaLimite } from './calc.js';
 
 const HEADER_A1 = 'código dane';
 
@@ -103,4 +103,48 @@ function validarFila({ fila, celdas }, ctx, vistos) {
 /** Comprueba que la hoja tenga el encabezado de la plantilla. */
 export function esPlantilla(filasCrudas) {
   return texto(filasCrudas[1]?.A).toLowerCase() === HEADER_A1;
+}
+
+// ---------- Anexos (.zip): cada archivo se nombra CódigoDANE_Mes_Año, p. ej. 25175_10_2026.pdf ----------
+const NOMBRE_ANEXO = /^(\d{2}|\d{5})_(\d{1,2})_(\d{4})$/;
+
+/** Una declaración pagada o de un periodo anterior al vigente está liquidada: ya no admite anexos. */
+export function anexoBloqueado(d, periodoVigente) {
+  if (d.estado === 'pagada') return 'La declaración ya está pagada.';
+  if (periodoClave(d) < periodoClave(periodoVigente)) return `El periodo ${periodoCorto(d)} ya venció.`;
+  return null;
+}
+
+/**
+ * @param {Array<{nombre:string, tamano:number}>} archivos  archivos del .zip
+ * @param {{ declaraciones:Array, hoy:Date, periodo:{anio,mes} }} ctx
+ * @returns {{ errorArchivo:string[], filas:Array }} estado por fila: lista | advertencia | liquidada | error
+ */
+export function validarAnexos(archivos, ctx) {
+  const errorArchivo = [];
+  if (!archivos.length) errorArchivo.push('El .zip no tiene archivos. Agrega un anexo por declaración y vuelve a comprimirlo.');
+  else if (archivos.length > PARAMS.maxFilas) errorArchivo.push(`Puedes cargar máximo ${PARAMS.maxFilas} anexos por .zip; este tiene ${archivos.length}. Divídelo en varios .zip.`);
+  const vistos = new Map();
+  const filas = archivos.map(({ nombre, tamano }) => {
+    const fila = { archivo: nombre, tamano, dane: '', periodo: null, entidad: null, declaracion: null, estado: 'lista', obs: [] };
+    const mal = (estado, problema, solucion) => { fila.estado = estado; fila.obs.push({ problema, solucion }); return fila; };
+    const m = NOMBRE_ANEXO.exec(nombre.replace(/\.[^.]*$/, ''));
+    const mes = m && Number(m[2]);
+    if (!m || mes < 1 || mes > 12) return mal('error', 'El nombre no cumple el formato CódigoDANE_Mes_Año.', 'Renombra el archivo, por ejemplo 25175_10_2026.pdf (DANE 25175, octubre de 2026).');
+    fila.dane = m[1]; fila.periodo = { anio: Number(m[3]), mes };
+    fila.entidad = ENTIDADES.find((e) => e.dane === fila.dane) || null;
+    if (!fila.entidad) return mal('error', `El código DANE ${fila.dane} no corresponde a una entidad habilitada.`, 'Revisa el código en Entidades disponibles.');
+    if (periodoClave(fila.periodo) > periodoClave(ctx.periodo)) return mal('error', `El periodo ${periodoCorto(fila.periodo)} es futuro.`, `Solo hay declaraciones hasta ${periodoCorto(ctx.periodo)}.`);
+    const clave = `${fila.dane}|${periodoClave(fila.periodo)}`;
+    if (vistos.has(clave)) return mal('error', `Está repetido en el .zip (igual que ${vistos.get(clave)}).`, 'Deja un solo anexo por entidad y periodo.');
+    vistos.set(clave, nombre);
+    fila.declaracion = ctx.declaraciones.find((d) => d.dane === fila.dane && d.anio === fila.periodo.anio && d.mes === fila.periodo.mes) || null;
+    if (!fila.declaracion) return mal('error', `No hay una declaración de ${periodoCorto(fila.periodo)} para ${fila.entidad.nombre}.`, 'Genera primero la declaración con una carga masiva.');
+    const bloqueo = anexoBloqueado(fila.declaracion, ctx.periodo);
+    if (bloqueo) return mal('liquidada', `${bloqueo} Ya no admite anexos.`, 'Si necesitas corregirla, preséntala ante la entidad.');
+    if (ctx.hoy > fechaLimite(fila.periodo, fila.entidad)) mal('advertencia', 'La declaración es extemporánea.', 'Se anexa igual; la sanción ya está liquidada en la declaración.');
+    if (fila.declaracion.anexo) mal('advertencia', `Reemplaza el anexo actual (${fila.declaracion.anexo.nombre}).`, 'Si no quieres reemplazarlo, quita este archivo del .zip.');
+    return fila;
+  });
+  return { errorArchivo, filas };
 }

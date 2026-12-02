@@ -1,10 +1,12 @@
-// Tablero del periodo: pestañas Declaraciones del periodo · Entidades disponibles · Grupos de firma.
+// Tablero del periodo: pestañas Declaraciones del periodo · Entidades disponibles · Grupos de firma · Anexos.
 import * as store from '../store.js';
 import { ENTIDADES, MESES } from '../config.js';
 import { periodoVigente, periodoCorto, fechaLimite } from '../calc.js';
 import { esc, pesos, num, fecha, periodo, ESTADOS, ESTADOS_GRUPO, tag, icon, btn, linkBtn, aviso, notificar, breadcrumb, helpPanel, modal, panel, cerrarPanel } from '../ui.js';
 import { ui, takeFlash } from '../flash.js';
 import { render } from '../main.js';
+import { anexosTab, bindAnexosTab, panelAnexo } from './anexos.js';
+import { anexoBloqueado } from '../validate.js';
 
 const POR_PAGINA = 6;
 
@@ -53,16 +55,17 @@ export function encabezado(tab) {
       ${tabLink('declaraciones', 'Declaraciones', ` del periodo (${delP.length})`, '#/declaraciones')}
       ${tabLink('entidades', 'Entidades', ` disponibles (${ENTIDADES.length})`, '#/entidades')}
       ${tabLink('grupos', 'Grupos', ` de firma (${s.grupos.length})`, '#/grupos')}
+      ${tabLink('anexos', 'Anexos', ` (${s.declaraciones.filter((d) => d.anexo).length})`, '#/anexos')}
     </div></nav>`;
 }
 
 export function vistaTablero(tab) {
   const flash = takeFlash();
-  const cuerpo = tab === 'entidades' ? entidades() : tab === 'grupos' ? grupos() : declaraciones();
+  const cuerpo = tab === 'entidades' ? entidades() : tab === 'grupos' ? grupos() : tab === 'anexos' ? anexosTab() : declaraciones();
   return {
     titulo: 'Tablero del periodo',
     html: `${encabezado(tab)}<div class="app-tabpanel">${cuerpo}</div>`,
-    bind: (root) => { if (tab === 'declaraciones') bindDeclaraciones(root); if (tab === 'entidades') bindEntidades(root); },
+    bind: (root) => { if (tab === 'declaraciones') bindDeclaraciones(root); if (tab === 'entidades') bindEntidades(root); if (tab === 'anexos') bindAnexosTab(root); },
     after: () => { if (flash) notificar(flash.variant, flash.message, flash.title); },
   };
 }
@@ -115,8 +118,9 @@ function tarjeta(d) {
     ? btn('Ver comprobante', { iconName: 'file-alt', sr: titulo, attrs: `data-ir="#/pago/${d.id}/comprobante"` })
     : btn('Ver', { iconName: 'eye', sr: titulo, attrs: `data-ir="#/declaracion/${d.id}"` });
   acciones += btn('PDF', { iconName: 'download', sr: `de la declaración ${titulo}`, attrs: `data-pdf="${d.id}"` });
+  if (!anexoBloqueado(d, periodoVigente(store.hoy()))) acciones += btn('Anexo', { iconName: 'paperclip', sr: titulo, attrs: `data-anexo="${d.id}"` });
   if (d.estado === 'borrador') acciones += btn('Eliminar', { variant: 'danger', iconName: 'trash', sr: titulo, attrs: `data-eliminar="${d.id}"` });
-  const mensaje = `${est.mensaje}${d.liq.extemporanea ? ` Incluye sanción por extemporaneidad de ${pesos(d.liq.sancion)}.` : ''}${g ? ` Grupo: ${g.nombre}.` : ''}`;
+  const mensaje = `${est.mensaje}${d.liq.extemporanea ? ` Incluye sanción por extemporaneidad de ${pesos(d.liq.sancion)}.` : ''}${g ? ` Grupo: ${g.nombre}.` : ''}${d.anexo ? ` Anexo: ${d.anexo.nombre}.` : ''}`;
   return `<li class="app-seleccionable">
     <div class="app-seleccionable__check">${sel
       ? `<input type="checkbox" class="app-check" id="sel-${d.id}" data-sel="${d.id}" ${ui.seleccion.has(d.id) ? 'checked' : ''}><label class="app-sel-label" for="sel-${d.id}">Seleccionar para un grupo de firma<span class="nxgov-sr-only">: ${esc(titulo)}</span></label>`
@@ -184,6 +188,7 @@ function bindDeclaraciones(root) {
     if (t.dataset.pdf) { location.hash = `#/declaracion/${t.dataset.pdf}?imprimir=1`; return; }
     if (t.dataset.firmar) { irAFirmar(t.dataset.firmar); return; }
     if (t.dataset.eliminar) { eliminar(t.dataset.eliminar); return; }
+    if (t.dataset.anexo) { panelAnexo(t.dataset.anexo); return; }
     if ('limpiar' in t.dataset) { ui.seleccion.clear(); pintarLista(root); return; }
     if ('crearGrupo' in t.dataset) { crearGrupo(); return; }
     if ('agregarGrupo' in t.dataset) { agregarAGrupo(root); }
