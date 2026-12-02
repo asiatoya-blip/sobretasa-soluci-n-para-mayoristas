@@ -78,3 +78,15 @@ test('anexos: formato, entidad, futuro, repetido, sin declaración, liquidada, e
   assert.equal(filas[0].obs.length, 1); // alcaldía extemporánea
   assert.equal(filas[7].obs.length, 2); // gobernación: extemporánea (día 15) y reemplaza el anexo
 });
+
+test('anexos: la pista dice qué corregir en los errores de nombre comunes', async () => {
+  const { pistaNombre } = await import('../assets/app/validate.js');
+  const p = (b) => pistaNombre(b, '25175_10_2026');
+  assert.match(p('25175-10-2026'), /guion bajo.*25175_10_2026/);
+  assert.match(p('25175 _10_2026'), /espacios.*25175_10_2026/);
+  assert.match(p('25175_octubre_2026'), /mes va en número/);
+  assert.match(p('25175_13_2026'), /mes va en número/);
+  assert.match(p('25175_10_26'), /4 dígitos/);
+  assert.match(p('251_10_2026'), /código DANE/);
+  assert.match(p('Ventas octubre'), /3 partes/);
+});

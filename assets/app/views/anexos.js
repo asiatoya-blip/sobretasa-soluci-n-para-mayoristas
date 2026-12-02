@@ -1,6 +1,6 @@
 // Anexos de las declaraciones: pestaña «Anexos», carga masiva por .zip (2 pasos) y anexo individual desde la tarjeta.
 import * as store from '../store.js';
-import { EMPRESA, PARAMS } from '../config.js';
+import { EMPRESA, PARAMS, MESES } from '../config.js';
 import { periodoVigente, periodoCorto } from '../calc.js';
 import { listarZip } from '../xlsx.js';
 import { validarAnexos, anexoBloqueado } from '../validate.js';
@@ -34,25 +34,58 @@ function errorSubida(fu, msg) {
   window.nxgov.announce?.(msg, 'assertive');
 }
 
-/** Ejemplo visual del .zip: qué es cada parte del nombre y cómo se ve el contenido. */
+/** Ejemplo visual del .zip en 3 pasos, ejemplos bien/mal y los nombres exactos de las declaraciones del usuario. */
 export function ejemploZip() {
-  const P = periodoVigente(store.hoy()), mes = P.mes, anio = P.anio;
+  const P = periodoVigente(store.hoy()), mes = P.mes, anio = P.anio, ej = `25175_${mes}_${anio}`;
   const parte = (valor, etiqueta) => `<li class="app-zip__parte"><span class="app-zip__valor">${valor}</span><span class="app-zip__etq">${etiqueta}</span></li>`;
   const sep = '<li class="app-zip__sep" aria-hidden="true">_</li>';
   const archivo = (n) => `<li>${icon('file-alt', 'app-zip__icono')}<span>${n}</span></li>`;
+  const paso = (n, titulo, cuerpo) => `<li class="app-zip__paso"><span class="app-zip__num" aria-hidden="true">${n}</span><div><h3 class="app-zip__paso-t"><span class="nxgov-sr-only">Paso ${n}: </span>${titulo}</h3>${cuerpo}</div></li>`;
+  const caso = (ok, nombre, motivo) => `<li class="app-zip__caso app-zip__caso--${ok ? 'ok' : 'mal'}">${icon(ok ? 'check' : 'error', 'app-zip__caso-i')}
+    <span class="app-zip__caso-n">${nombre}</span><span class="app-zip__caso-m"><strong>${ok ? 'Correcto' : 'Incorrecto'}:</strong> ${motivo}</span></li>`;
+  // Nombres exactos de las declaraciones que admiten anexo: copiar y pegar evita casi todos los errores.
+  const ds = store.getState().declaraciones.filter((d) => !anexoBloqueado(d, P));
+  const nombres = ds.length ? `<div class="app-zip__mios">
+      <h3 class="app-zip__paso-t">Nombres exactos para tus declaraciones</h3>
+      <p class="app-zip__nota">Copia el nombre y pégalo al renombrar el archivo. La extensión (.pdf, .xlsx…) se queda igual.</p>
+      <ul class="app-zip__copias" role="list">${ds.map((d) => { const n = `${d.dane}_${d.mes}_${d.anio}`; return `<li class="app-zip__copia">
+        <span><span class="app-zip__caso-n">${n}</span><span class="app-zip__caso-m">${esc(store.ent(d.dane).nombre)} · ${periodo(d)}</span></span>
+        <button type="button" class="nxgov-button nxgov-button--outline" data-copiar="${n}">${icon('copy')}<span class="nxgov-button__label">Copiar<span class="nxgov-sr-only"> el nombre ${n} de ${esc(store.ent(d.dane).nombre)}</span></span></button></li>`; }).join('')}</ul></div>` : '';
   return `<figure class="app-zip">
-    <figcaption class="app-zip__titulo">Así se nombra cada archivo dentro del .zip</figcaption>
-    <ol class="app-zip__anatomia" aria-label="Partes del nombre ${'25175'}_${mes}_${anio}.pdf">
-      ${parte('25175', 'Código DANE')}${sep}${parte(mes, 'Mes (1 a 12)')}${sep}${parte(anio, 'Año')}<li class="app-zip__parte app-zip__parte--ext"><span class="app-zip__valor">.pdf</span><span class="app-zip__etq">Cualquier formato</span></li>
+    <figcaption class="app-zip__titulo">Prepara el .zip en 3 pasos</figcaption>
+    <ol class="app-zip__pasos" role="list">
+      ${paso(1, 'Renombra cada archivo', `<p class="app-zip__nota">Código DANE, mes y año de la declaración, separados por guion bajo (_).</p>
+        <ol class="app-zip__anatomia" aria-label="Partes del nombre ${ej}.pdf">
+          ${parte('25175', 'Código DANE')}${sep}${parte(mes, 'Mes en número')}${sep}${parte(anio, 'Año completo')}<li class="app-zip__parte app-zip__parte--ext"><span class="app-zip__valor">.pdf</span><span class="app-zip__etq">No la cambies</span></li>
+        </ol>`)}
+      ${paso(2, 'Comprímelos en un solo .zip', `<div class="app-zip__caja">
+          <p class="app-zip__nombre"><span class="app-zip__zip" aria-hidden="true">${icon('folder-zip', 'app-zip__zip-i')}<span>ZIP</span></span><span>anexos_${periodoCorto(P).toLowerCase().replace(' ', '_')}.zip</span></p>
+          <ul class="app-zip__lista" role="list" aria-label="Ejemplo de contenido del .zip">${archivo(`${ej}.pdf`)}${archivo(`11001_${mes}_${anio}.xlsx`)}${archivo(`25_${mes}_${anio}.pdf`)}</ul>
+        </div><p class="app-zip__nota">En Windows: selecciona los archivos, clic derecho › Comprimir en archivo ZIP.</p>`)}
+      ${paso(3, 'Cárgalo abajo', '<p class="app-zip__nota">Antes de anexar te mostramos qué archivos quedaron bien y cómo corregir los que no.</p>')}
     </ol>
-    <div class="app-zip__caja">
-      <p class="app-zip__nombre">${icon('folder', 'app-zip__icono')}<span>anexos_${periodoCorto(P).toLowerCase().replace(' ', '_')}.zip</span></p>
-      <ul class="app-zip__lista" role="list" aria-label="Ejemplo de contenido del .zip">
-        ${archivo(`25175_${mes}_${anio}.pdf`)}${archivo(`11001_${mes}_${anio}.xlsx`)}${archivo(`25_${mes}_${anio}.pdf`)}
-      </ul>
-    </div>
+    <h3 class="app-zip__paso-t">Compara tu nombre con estos ejemplos</h3>
+    <ul class="app-zip__casos" role="list">
+      ${caso(true, `${ej}.pdf`, 'DANE 25175, mes ' + mes + ', año ' + anio + '.')}
+      ${caso(false, `25175-${mes}-${anio}.pdf`, 'usa guion bajo (_), no guion (-).')}
+      ${caso(false, `25175_${MESES[mes - 1]}_${anio}.pdf`, `el mes va en número: ${mes}.`)}
+      ${caso(false, `25175_${mes}_${String(anio).slice(2)}.pdf`, `el año va completo: ${anio}.`)}
+      ${caso(false, `Ventas ${MESES[mes - 1]}.pdf`, 'faltan el código DANE, el mes y el año.')}
+    </ul>
+    ${nombres}
     <p class="app-zip__nota">Un archivo por declaración. El código DANE tiene 5 dígitos para municipios y 2 para departamentos.</p>
   </figure>`;
+}
+
+/** Botones «Copiar» del ejemplo. */
+function bindCopiar(root) {
+  root.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-copiar]'); if (!b) return;
+    try { await navigator.clipboard.writeText(b.dataset.copiar); } catch { return notificar('error', `No pudimos copiar. Escribe el nombre: ${b.dataset.copiar}`); }
+    const l = b.querySelector('.nxgov-button__label'), antes = l.innerHTML;
+    l.textContent = 'Copiado'; window.nxgov.announce?.(`Nombre ${b.dataset.copiar} copiado`, 'polite');
+    setTimeout(() => { l.innerHTML = antes; }, 2000);
+  });
 }
 
 // ---------- Pestaña «Anexos» del tablero ----------
@@ -132,7 +165,7 @@ export function vistaAnexosCarga() {
       <div class="app-acciones app-acciones--between">${linkBtn('Volver al tablero', '#/anexos', { iconName: 'arrow-left' })}${btn('Revisar anexos', { variant: 'primary', iconName: 'arrow-right', iconAfter: true, attrs: 'data-revisar' })}</div>
     </div>
     <aside class="app-side">${helpPanel('Conoce cómo cargar tus anexos').replace('nxgov-help--horizontal', '')}</aside></div>`,
-    bind: (root) => root.querySelector('[data-revisar]').addEventListener('click', (e) => revisar(root, e.currentTarget)),
+    bind: (root) => { bindCopiar(root); root.querySelector('[data-revisar]').addEventListener('click', (e) => revisar(root, e.currentTarget)); },
   };
 }
 

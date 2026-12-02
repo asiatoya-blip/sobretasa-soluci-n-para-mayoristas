@@ -49,7 +49,7 @@ Componentes propuestos del módulo (Figma, página «🧩 Componentes propuestos
 - Indicador, Fila de grupo, Fila de declaración, Fila de validación, Fila de entidad;
 - Ítem de declaración para firmantes, Formulario de firmante, Fila de historial de firmante;
 - Línea de avance compacta (móvil), Fila de validación · Móvil, Barra de acciones masivas;
-- nuevos: **Ejemplo de .zip** [141:6238](https://www.figma.com/design/M66dmQeLK4i7OPcDTcRhSK?node-id=141-6238), **Fila de anexo** [141:6195](https://www.figma.com/design/M66dmQeLK4i7OPcDTcRhSK?node-id=141-6195) y **Fila de resultado de anexo** [141:6223](https://www.figma.com/design/M66dmQeLK4i7OPcDTcRhSK?node-id=141-6223).
+- nuevos: **Ejemplo de .zip** [141:6238] (3 pasos numerados: renombrar con la anatomía del nombre, comprimir con ícono `file-archive`, cargar; ejemplos correcto/incorrecto con borde izquierdo de éxito/error + ícono + texto «Correcto/Incorrecto»; «Nombres exactos para tus declaraciones» con botón de contorno «Copiar» (ícono `copy`, `navigator.clipboard`), solo declaraciones que admiten anexo. Código: `ejemploZip()` y `bindCopiar()` en `views/anexos.js`)(https://www.figma.com/design/M66dmQeLK4i7OPcDTcRhSK?node-id=141-6238), **Fila de anexo** [141:6195](https://www.figma.com/design/M66dmQeLK4i7OPcDTcRhSK?node-id=141-6195) y **Fila de resultado de anexo** [141:6223](https://www.figma.com/design/M66dmQeLK4i7OPcDTcRhSK?node-id=141-6223).
 
 > **Botón «Anexo» en la tarjeta:** la «Card de declaración» de la librería tiene ahora un 4.º espacio, «Acción adicional» (botón de contorno con ícono `paperclip`, texto «Anexo»), que se activa con la propiedad booleana **«Mostrar acción adicional»** (apagada por defecto, para no afectar a otros proyectos). En escritorio va a la derecha de las demás acciones y en móvil debajo, a todo el ancho. Se muestra en todas las tarjetas salvo las liquidadas (`anexoBloqueado`).
 
@@ -70,7 +70,7 @@ la firma ni el pago. Se carga de dos formas, con las mismas reglas:
 | Orden | Caso | Estado (tag) | ¿Se anexa? | Mensaje |
 |---|---|---|---|---|
 | — | .zip vacío o con más de 50 archivos | Aviso danger de archivo | No (bloquea todo) | «El .zip no tiene archivos…» / «Puedes cargar máximo 50 anexos…» |
-| 1 | El nombre no cumple `^(\d{2}\|\d{5})_(\d{1,2})_(\d{4})$` (sin extensión) o el mes no está entre 1 y 12 | Error (`error`) | No | «El nombre no cumple el formato CódigoDANE_Mes_Año.» |
+| 1 | El nombre no cumple `^(\d{2}\|\d{5})_(\d{1,2})_(\d{4})$` (sin extensión) o el mes no está entre 1 y 12 | Error (`error`) | No | «El nombre no cumple el formato CódigoDANE_Mes_Año.» + solución concreta de `pistaNombre()` (guion o espacios → nombre corregido listo; mes en letras; año de 2 dígitos; DANE mal; partes que faltan) |
 | 2 | DANE no habilitado para la empresa | Error | No | «El código DANE x no corresponde a una entidad habilitada.» |
 | 3 | Periodo posterior al vigente | Error | No | «El periodo … es futuro.» |
 | 4 | DANE y periodo repetidos en el mismo .zip | Error | No (se queda el primero) | «Está repetido en el .zip…» |

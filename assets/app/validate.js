@@ -108,6 +108,20 @@ export function esPlantilla(filasCrudas) {
 // ---------- Anexos (.zip): cada archivo se nombra CódigoDANE_Mes_Año, p. ej. 25175_10_2026.pdf ----------
 const NOMBRE_ANEXO = /^(\d{2}|\d{5})_(\d{1,2})_(\d{4})$/;
 
+/** Solución concreta para los errores de nombre más comunes (guion, mes en letras, año corto…). */
+export function pistaNombre(base, ejemplo = '25175_10_2026') {
+  const sinEsp = base.replace(/\s/g, ''), conGuion = base.trim().replace(/[-.\s]+/g, '_');
+  if (/\s/.test(base) && NOMBRE_ANEXO.test(sinEsp)) return `Quita los espacios. Renómbralo así: ${sinEsp}.`;
+  if (/[-.\s]/.test(base) && NOMBRE_ANEXO.test(conGuion)) return `Separa las partes con guion bajo (_), no con guion, punto ni espacio. Renómbralo así: ${conGuion}.`;
+  const partes = base.split('_');
+  if (partes.length !== 3) return `El nombre debe tener 3 partes separadas por guion bajo (_): código DANE, mes y año. Ejemplo: ${ejemplo}.`;
+  const [dane, mes, anio] = partes;
+  if (!/^(\d{2}|\d{5})$/.test(dane)) return `El código DANE va primero y tiene 5 dígitos (municipio) o 2 (departamento). Ejemplo: ${ejemplo}.`;
+  if (!/^\d{1,2}$/.test(mes) || Number(mes) < 1 || Number(mes) > 12) return `El mes va en número, del 1 al 12 (octubre = 10). Ejemplo: ${ejemplo}.`;
+  if (!/^\d{4}$/.test(anio)) return `El año va completo, con 4 dígitos (2026, no 26). Ejemplo: ${ejemplo}.`;
+  return `Renombra el archivo así: ${ejemplo}.`;
+}
+
 /** Una declaración pagada o de un periodo anterior al vigente está liquidada: ya no admite anexos. */
 export function anexoBloqueado(d, periodoVigente) {
   if (d.estado === 'pagada') return 'La declaración ya está pagada.';
@@ -128,9 +142,10 @@ export function validarAnexos(archivos, ctx) {
   const filas = archivos.map(({ nombre, tamano }) => {
     const fila = { archivo: nombre, tamano, dane: '', periodo: null, entidad: null, declaracion: null, estado: 'lista', obs: [] };
     const mal = (estado, problema, solucion) => { fila.estado = estado; fila.obs.push({ problema, solucion }); return fila; };
-    const m = NOMBRE_ANEXO.exec(nombre.replace(/\.[^.]*$/, ''));
+    const base = nombre.replace(/\.[^.]*$/, '');
+    const m = NOMBRE_ANEXO.exec(base);
     const mes = m && Number(m[2]);
-    if (!m || mes < 1 || mes > 12) return mal('error', 'El nombre no cumple el formato CódigoDANE_Mes_Año.', 'Renombra el archivo, por ejemplo 25175_10_2026.pdf (DANE 25175, octubre de 2026).');
+    if (!m || mes < 1 || mes > 12) return mal('error', 'El nombre no cumple el formato CódigoDANE_Mes_Año.', pistaNombre(base, `25175_${ctx.periodo.mes}_${ctx.periodo.anio}`));
     fila.dane = m[1]; fila.periodo = { anio: Number(m[3]), mes };
     fila.entidad = ENTIDADES.find((e) => e.dane === fila.dane) || null;
     if (!fila.entidad) return mal('error', `El código DANE ${fila.dane} no corresponde a una entidad habilitada.`, 'Revisa el código en Entidades disponibles.');
