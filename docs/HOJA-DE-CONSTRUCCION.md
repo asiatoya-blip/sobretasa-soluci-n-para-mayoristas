@@ -51,7 +51,7 @@ Componentes propuestos del módulo (Figma, página «🧩 Componentes propuestos
 - Línea de avance compacta (móvil), Fila de validación · Móvil, Barra de acciones masivas;
 - nuevos: **Ejemplo de .zip** [141:6238](https://www.figma.com/design/M66dmQeLK4i7OPcDTcRhSK?node-id=141-6238), **Fila de anexo** [141:6195](https://www.figma.com/design/M66dmQeLK4i7OPcDTcRhSK?node-id=141-6195) y **Fila de resultado de anexo** [141:6223](https://www.figma.com/design/M66dmQeLK4i7OPcDTcRhSK?node-id=141-6223).
 
-> **Botón «Anexo» en la tarjeta:** la «Card de declaración» de la librería solo tiene 3 espacios de acción (una principal y dos secundarias), así que en Figma no se agregó. En código ya está (ver la captura del prototipo). Hay que añadir un espacio de acción a la librería o decidir cuál acción va a un menú «Más acciones»: esa decisión es de diseño.
+> **Botón «Anexo» en la tarjeta:** la «Card de declaración» de la librería tiene ahora un 4.º espacio, «Acción adicional» (botón de contorno con ícono `paperclip`, texto «Anexo»), que se activa con la propiedad booleana **«Mostrar acción adicional»** (apagada por defecto, para no afectar a otros proyectos). En escritorio va a la derecha de las demás acciones y en móvil debajo, a todo el ancho. Se muestra en todas las tarjetas salvo las liquidadas (`anexoBloqueado`).
 
 ## 3. Anexos (nuevo, 2026-12-02)
 
