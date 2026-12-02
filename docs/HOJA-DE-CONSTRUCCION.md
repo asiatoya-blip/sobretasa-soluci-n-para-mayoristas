@@ -33,12 +33,12 @@ cada cosa en el prototipo y en Figma.
 | 01b Entidades disponibles | `#/entidades` | 01b (21:1937) · M01b (88:3642) | table (una columna), pagination, alert info | app-table, app-paginacion | `views/tablero.js` |
 | 01c Grupos de firma | `#/grupos` | 01c (112:4416) · M01c (115:4538) | table, tag, alert info | app-table, app-mlista | `views/tablero.js` |
 | 01d Agregar a un grupo existente | panel desde la barra de selección | 01d (120:5155) · M01d (120:5302) | flyout, alert, button, tag | app-opciones/app-opcion | `views/tablero.js` |
-| **01e Anexos** (nueva) | `#/anexos` | 01e · M01e (ver Figma) | tabs (4.ª pestaña), alert info, empty-state, table, button | app-table, app-mlista, app-link («Reemplazar») | `views/anexos.js` |
-| **04c Anexo individual** (nueva) | botón «Anexo» de la tarjeta | 04c (ver Figma) | flyout, alert warning (si ya tiene anexo), file-upload (cualquier formato), button | — | `views/anexos.js` → `panelAnexo` |
+| **01e Anexos** (nueva) | `#/anexos` | 01e [141:6282](https://www.figma.com/design/M66dmQeLK4i7OPcDTcRhSK?node-id=141-6282) · vacía 01e′ [141:6635](https://www.figma.com/design/M66dmQeLK4i7OPcDTcRhSK?node-id=141-6635) · M01e [143:7964](https://www.figma.com/design/M66dmQeLK4i7OPcDTcRhSK?node-id=143-7964) | tabs (4.ª pestaña), alert info, empty-state, table, button | app-table, app-mlista, app-link («Reemplazar») | `views/anexos.js` |
+| **04c Anexo individual** (nueva) | botón «Anexo» de la tarjeta | 04c [141:9008](https://www.figma.com/design/M66dmQeLK4i7OPcDTcRhSK?node-id=141-9008) | flyout, alert warning (si ya tiene anexo), file-upload (cualquier formato), button | — | `views/anexos.js` → `panelAnexo` |
 | 02 Nueva carga · Cargar archivo (1 de 2) | `#/carga` | 02 (11:731) · M02 (89:3089) | breadcrumb, stepper (2 pasos), section-heading, file-upload (.xlsx, 5 MB), alert, help (vertical) | app-cols, app-reglas | `views/carga.js` |
 | 03 Nueva carga · Revisar y generar (2 de 2) | `#/carga/revision` | 03 (12:917) · M03 (89:3440) | stepper, section-heading, alert (danger, warning, info), table, tag, modal («Ver cálculo») | app-kpis--2x2, app-mlista | `views/carga.js` |
-| **05 Cargar anexos (1 de 2)** (nueva) | `#/anexos/carga` | 05 · M05 (ver Figma) | breadcrumb, stepper («Cargar .zip → Revisar y anexar»), section-heading, file-upload (.zip, 50 MB), alert, help | **app-zip** (ejemplo visual del .zip), app-reglas | `views/anexos.js` |
-| **06 Revisar anexos (2 de 2)** (nueva) | `#/anexos/revision` | 06 · M06 (ver Figma) | stepper, section-heading, alert (danger, warning), table, tag | app-kpis--2x2, app-mlista | `views/anexos.js` |
+| **05 Cargar anexos (1 de 2)** (nueva) | `#/anexos/carga` | 05 [141:6968](https://www.figma.com/design/M66dmQeLK4i7OPcDTcRhSK?node-id=141-6968) · M05 [143:8267](https://www.figma.com/design/M66dmQeLK4i7OPcDTcRhSK?node-id=143-8267) | breadcrumb, stepper («Cargar .zip → Revisar y anexar»), section-heading, file-upload (.zip, 50 MB), alert, help | **app-zip** (ejemplo visual del .zip), app-reglas | `views/anexos.js` |
+| **06 Revisar anexos (2 de 2)** (nueva) | `#/anexos/revision` | 06 [141:8406](https://www.figma.com/design/M66dmQeLK4i7OPcDTcRhSK?node-id=141-8406) · M06 [143:8606](https://www.figma.com/design/M66dmQeLK4i7OPcDTcRhSK?node-id=143-8606) | stepper, section-heading, alert (danger, warning), table, tag | app-kpis--2x2, app-mlista | `views/anexos.js` |
 | 04 Grupo de firma | `#/grupo/:id` | 04 (13:1320) · M04 (90:3576) | breadcrumb, search, field/input/select (formulario de firmante), alert, tag, modal, button | app-grupo, app-items/app-item, app-firmante | `views/grupo.js` |
 | 04b Agregar declaraciones al grupo | panel en el grupo | 04b (118:4693) | flyout, search, button | app-opciones | `views/grupo.js` |
 | Detalle de declaración / PDF | `#/declaracion/:id` | — | breadcrumb, tag, alert, button, table (cálculo) | app-datos (incluye el campo **Anexo**) | `views/detalle.js` |
@@ -49,7 +49,9 @@ Componentes propuestos del módulo (Figma, página «🧩 Componentes propuestos
 - Indicador, Fila de grupo, Fila de declaración, Fila de validación, Fila de entidad;
 - Ítem de declaración para firmantes, Formulario de firmante, Fila de historial de firmante;
 - Línea de avance compacta (móvil), Fila de validación · Móvil, Barra de acciones masivas;
-- nuevos: **Ejemplo de .zip** y **Fila de anexo**.
+- nuevos: **Ejemplo de .zip** [141:6238](https://www.figma.com/design/M66dmQeLK4i7OPcDTcRhSK?node-id=141-6238), **Fila de anexo** [141:6195](https://www.figma.com/design/M66dmQeLK4i7OPcDTcRhSK?node-id=141-6195) y **Fila de resultado de anexo** [141:6223](https://www.figma.com/design/M66dmQeLK4i7OPcDTcRhSK?node-id=141-6223).
+
+> **Botón «Anexo» en la tarjeta:** la «Card de declaración» de la librería solo tiene 3 espacios de acción (una principal y dos secundarias), así que en Figma no se agregó. En código ya está (ver la captura del prototipo). Hay que añadir un espacio de acción a la librería o decidir cuál acción va a un menú «Más acciones»: esa decisión es de diseño.
 
 ## 3. Anexos (nuevo, 2026-12-02)
 
